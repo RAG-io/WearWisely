@@ -3,16 +3,16 @@ import numpy as np
 from tensorflow.keras.preprocessing import image
 import os
 
-from . import config
+from .. import config
 
-# Suppress TF logs
+# Keep TensorFlow quiet
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
 
 IMG_SIZE    = (224, 224)
 CLASS_NAMES = ['ectomorph', 'endomorph', 'mesomorph']
 
 def _resolve_model_path() -> str:
-    """Use LOCAL_MODEL_PATH if set, otherwise download from the HF Hub (cached)."""
+    """Use LOCAL_MODEL_PATH if set, otherwise download from the Hub."""
     if config.LOCAL_MODEL_PATH:
         if not os.path.exists(config.LOCAL_MODEL_PATH):
             raise FileNotFoundError(f"LOCAL_MODEL_PATH not found: {config.LOCAL_MODEL_PATH}")
@@ -27,17 +27,13 @@ def _resolve_model_path() -> str:
     )
 
 
-# Load model once at startup. If this fails we want the app to fail loudly,
-# not silently serve "Model not loaded".
+# Load the model once at startup; fail loudly if it is missing.
 model = tf.keras.models.load_model(_resolve_model_path())
 print("✅ Model loaded successfully.")
 
 
 def predict_body_type(img_path: str):
-    """
-    Classify body type from an image file.
-    Returns: (class_name: str, confidence: float, all_probs: dict)
-    """
+    """Classify a photo; returns (class_name, confidence, all_probs)."""
     img       = image.load_img(img_path, target_size=IMG_SIZE)
     img_array = image.img_to_array(img)
     img_array = tf.keras.applications.mobilenet_v2.preprocess_input(img_array)

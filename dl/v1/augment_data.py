@@ -1,4 +1,4 @@
-import cv2
+"""Legacy v1: balance each class to TARGET_COUNT with OpenCV augmentations."""
 import os
 import random
 import numpy as np

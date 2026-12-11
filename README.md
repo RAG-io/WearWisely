@@ -1,71 +1,116 @@
 # WearWisely
 
-WearWisely is a smart, body-type-aware fashion recommendation engine built exclusively for men. By simply uploading a full-body photo, our fine-tuned Deep Learning model classifies your body type (Ectomorph, Mesomorph, or Endomorph) and provides 100% personalized clothing styles and complete outfit combinations curated for your unique physique.
+Body-type-aware fashion recommendations for men. Upload one full-body photo; a fine-tuned
+MobileNetV2 classifier reads your build (ectomorph, mesomorph or endomorph), and the app pulls
+garments from a real 5,534-item catalogue, with an upper-body virtual fitting room.
 
-## ✨ Features
-- **AI Body Type Classification:** Powered by a MobileNetV2 architecture trained via transfer learning to accurately detect body proportions from a single image.
-- **Ultra-Premium Glassmorphic UI:** Features cinematic wide-screen dashboards, flawless light/dark mode frosted glass, drifting ambient background orbs, and dynamic hacker-typing text sequences.
-- **Virtual Fitting Room (VTON):** Deep integration with `yisol/IDM-VTON` via Hugging Face API to seamlessly superimpose recommended clothing directly onto your uploaded photo while preserving your actual face and body proportions.
-- **3D Parallax Interactions:** Product cards and the virtual stage utilize advanced 3D tilting mechanics, tracking cursor movements and reflecting dynamic glass glare.
-- **Dynamic Lookbooks & Filtering:** Filter recommendations by occasion (Casual, Formal, Office, Party) and view complete head-to-toe curated outfit combos.
-- **Direct Shopping Integrations:** Instant links to purchase recommended items directly on Amazon and Flipkart.
-- **ZeroGPU Resiliency:** Custom intelligent retry-loops ensure Virtual Try-On requests survive transient traffic spikes on global Hugging Face servers.
+## What it does
 
-## 👕 Virtual Fitting Room (VTON) Engine
-WearWisely features a state-of-the-art Virtual Fitting Room powered by the `yisol/IDM-VTON` model hosted on Hugging Face. After the AI analyzes your body type, simply click **"Try It On"** on any recommended garment to see exactly how it looks on your uploaded photo.
+- **Body-type classifier** — frozen MobileNetV2 backbone + trained head, served by FastAPI.
+- **Catalogue recommendations** — item-kNN fused with a visual model trained on 32,753 real
+  interactions, then adjusted by explicit body-fit styling rules.
+- **Virtual fitting room** — upper-body try-on with `yisol/IDM-VTON` on Hugging Face.
+- **Shop by occasion** — eight occasions, each with pre-filled searches for Amazon, Flipkart,
+  H&M, Myntra and AJIO.
+- **Editorial UI** — React + Vite, light/dark themes, body-type reading, catalogue cards.
 
-**How it works:**
-1. The backend securely extracts the garment image from the dataset and pairs it with your uploaded photo.
-2. It sends a generated composite to the Hugging Face API to run the high-fidelity IDM-VTON diffusion model.
-3. The API is specifically configured to preserve your actual face, head, and legs, naturally molding the new garment onto your torso.
-4. **ZeroGPU Auto-Retry:** Hugging Face servers can experience heavy global traffic. If a "No GPU Available" timeout occurs, our backend will silently wait 5 seconds and automatically retry up to 3 times, guaranteeing your image generates seamlessly.
+## Repository layout
 
-> **⚠️ Important Notice (`HF_TOKEN`):**
-> While the Try-On feature works anonymously, you will quickly hit rate limits. To unlock unlimited generations, you must pass a Hugging Face Access Token when starting the backend server (see the *Running Locally* section).
+```
+backend/                  FastAPI application
+  main.py                 app setup, CORS, router wiring
+  config.py               environment settings and upload limits
+  api/                    HTTP routes
+    predict.py            POST /predict          photo -> body type + styling content
+    recommend.py          /recommend/*           catalogue recommendations
+    try_on.py             POST /try-on           IDM-VTON virtual try-on
+  services/               business logic used by the routes
+    classifier.py         TensorFlow body-type model
+    recommend_logic.py    request validation and response shaping
+    styling.py            curated body-type descriptions (legacy content)
 
-## 🏗️ Project Architecture
-This repository is structured as a modern full-stack web application integrated natively with our deep learning pipeline:
+recommender/              recommender package and offline pipeline
+  serve.py                numpy-only recommender used by the API
+  body_fit.py             transparent body-fit styling rules
+  rec_models.py           item-kNN + visual model
+  export_recommender.py   freezes rec_data.npz -> recommender.npz + catalog
+  ...                     dataset building, evaluation and exploration scripts
 
-- `src/` & `public/`: Modern React + Vite frontend UI with dark/light mode support.
-- `backend/`: High-performance FastAPI backend server serving predictions and logic.
-- `dl/`: Deep Learning tracking directory containing our datasets, TF/Keras model weights, data augmentation scripts, and training/evaluation pipelines.
+dl/                       classifier training and evaluation pipeline
+  train.py                training entry point
+  cross_validate.py       CV and held-out evaluation
+  augment.py              data augmentation
+  v1/                     archived first-version scripts
 
-## 🚀 Getting Started
+src/                      React frontend
+  main.jsx                entry point
+  App.jsx                 router shell and theme
+  pages/                  Home, How It Works, About
+  components/             Navbar, Upload, ResultCard, BodyTypeCard, OccasionPicker, SiteFooter
+  lib/                    API URL, occasions, reason labels
+  styles/                 App.css, OccasionPicker.css
 
-### Prerequisites
-- Node.js (v18+)
-- Python 3.10+
-- `pip` or virtual environment utilities
+data/                     datasets and generated models (gitignored)
+temp/                     upload scratch space (gitignored)
+```
 
-### Installation
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/yourusername/wearwisely.git
-   cd wearwisely
-   ```
-2. **Setup Frontend:**
+## Architecture
+
+```
+photo ──> /predict ──> classifier ──> body type + probabilities
+                              │
+                              └──> /recommend/popular ──> catalog (recommender/serve.py)
+                                                                  │
+recommended card "Try It On" ──> /try-on ──> IDM-VTON (Hugging Face) ──> preview
+```
+
+`/predict` still returns the curated `description` / `recommendations` fields, but the current UI
+uses the recommender endpoints and the body-type probabilities.
+
+## Running locally
+
+Prerequisites: Node 18+, Python 3.10+, and a virtual environment with the backend requirements.
+
+1. Install frontend dependencies:
    ```bash
    npm install
    ```
-3. **Setup Backend & DL Environment:**
+2. Create and fill the environment file:
+   ```bash
+   cp .env.example .env
+   ```
+   Set `MODEL_REPO` / `MODEL_FILENAME` (or `LOCAL_MODEL_PATH`) for the classifier and, optionally,
+   `HF_TOKEN` to raise the try-on quota. The recommender files default to
+   `data/recommender.npz` and `data/rec_catalog.jsonl`; if they are absent, set `REC_REPO` to a
+   Hugging Face repo that holds them.
+3. Install the Python dependencies:
    ```bash
    python3 -m venv .venv
    source .venv/bin/activate
    pip install -r requirements.txt
    ```
+4. Start the backend from the project root:
+   ```bash
+   uvicorn backend.main:app --reload --port 8000
+   ```
+5. Start the frontend in a second terminal:
+   ```bash
+   VITE_API_URL=http://127.0.0.1:8000 npm run dev
+   ```
 
-### Running Locally
-To run the project, open two separate terminal instances from the root directory:
+Open `http://localhost:5173`.
 
-**Terminal 1 (Backend API):**
-```bash
-source .venv/bin/activate
-# Highly recommended: Pass your HF_TOKEN to unlock unlimited Virtual Try-Ons
-HF_TOKEN="your_hugging_face_token_here" python3 -m uvicorn backend.main:app --reload
-```
+## API
 
-**Terminal 2 (Frontend UI):**
-```bash
-npm run dev
-```
-Navigate to `http://localhost:5173` to interact with WearWisely!
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `POST` | `/predict` | Body-type classification from an image |
+| `GET` | `/recommend/popular?garment=upper&n=6` | Body-aware first-screen items |
+| `POST` | `/recommend` | Personalised picks from liked item ids |
+| `POST` | `/try-on` | Upper-body virtual try-on (IDM-VTON) |
+
+## Generated files
+
+Datasets, trained models and uploads are not committed: `data/`, `temp/`, `*.npz`, `*.keras`,
+`*.pkl`, `docs/`, `tools/` and demo screenshots are ignored. Regenerate the recommender bundle with
+`python3 recommender/export_recommender.py`; the classifier training lives in `dl/`.

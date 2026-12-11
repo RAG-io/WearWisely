@@ -1,14 +1,7 @@
-"""Find which of YOUR photos the model finds borderline (no TensorFlow needed).
+"""Find the photos the model finds borderline (out-of-fold predictions, no TensorFlow).
 
-Run from inside dl/ (needs features.npz and cross_validate.py next to it):
-    python3 list_close_calls.py
-
-Every photo is scored by a model that never saw it (5-fold cross-validation, averaged
-over 3 shuffles), using the recommended recipe (C=0.01, with augmented rows).
-A "close call" is a photo whose top two classes are within MARGIN of each other.
-Photos are grouped by which two classes are fighting: ecto vs meso, meso vs endo, ecto vs endo.
-It prints the closest ones and copies them into close_calls/<pair>/ so you can look at them
-and try them in the app. Those folders contain photos of people: do NOT commit them to git.
+Run from dl/: python3 list_close_calls.py. Copies the closest photos into close_calls/<pair>/;
+they are photos of people, so do not commit them.
 """
 import argparse
 import csv

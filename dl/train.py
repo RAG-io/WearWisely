@@ -1,16 +1,10 @@
 """Train the final classifier head and save it as a Keras model.
 
-Run from inside dl/ (after augment.py and cross_validate.py):
+Run from dl/ (after augment.py and cross_validate.py):
+    python3 train.py --mode holdout   # train+val -> head_holdout.keras, then score it on test
+    python3 train.py --mode final     # all photos -> head_final.keras, the file to upload
 
-    python3 train.py --mode holdout   # trains on train+val photos only -> head_holdout.keras
-                                      # then score it on the 23 test photos:
-                                      # python3 evaluate.py --model saved_model/head_holdout.keras --loader app
-    python3 train.py --mode final     # trains on ALL 126 photos -> head_final.keras
-                                      # (the file to upload to Hugging Face; never score it on the test photos)
-
-MobileNetV2 stays frozen. Only a small linear layer (logistic regression on the saved features)
-is trained, with the regularization strength C chosen by cross_validate.py (cv_best.json).
-The result is saved as a Keras model the web app loads with no code changes, plus a .json record.
+MobileNetV2 stays frozen; only a small linear head is trained, with C from cv_best.json.
 """
 import argparse
 import json
@@ -23,10 +17,8 @@ import tensorflow as tf
 from sklearn.linear_model import LogisticRegression
 from tensorflow.keras import layers, models, applications
 
-# ==============================
-# 1️⃣ CONFIGURATION
-# ==============================
-CLASS_NAMES = ["ectomorph", "endomorph", "mesomorph"]   # same order as backend/predict.py
+# 1. Configuration
+CLASS_NAMES = ["ectomorph", "endomorph", "mesomorph"]   # same order as backend/services/classifier.py
 IMG_SIZE = (224, 224)
 
 FEATURES_PATH = "features.npz"      # made by augment.py
@@ -50,17 +42,13 @@ MODEL_SAVE_PATH = f"{SAVE_DIR}/head_{MODE}.keras"
 META_SAVE_PATH = f"{SAVE_DIR}/head_{MODE}.json"
 os.makedirs(SAVE_DIR, exist_ok=True)
 
-# ==============================
-# 2️⃣ LOAD FEATURES
-# ==============================
+# 2. Load features
 data = np.load(FEATURES_PATH)
 feats, group, is_aug, y = data["feats"], data["group"], data["is_aug"], data["y"]
 splits, paths = data["splits"], data["paths"]
 print(f"Loaded features for {len(y)} photos ({len(feats)} rows including augmented copies)")
 
-# ==============================
-# 3️⃣ CHOOSE THE RECIPE
-# ==============================
+# 3. Choose the recipe
 cv = None
 if os.path.exists(CV_PATH):
     with open(CV_PATH) as f:
@@ -77,9 +65,7 @@ else:
 print(f"Mode: {MODE}")
 print(f"Recipe: C={C}, augmented rows {'used' if use_aug else 'not used'}   [{source}]")
 
-# ==============================
-# 4️⃣ SELECT TRAINING PHOTOS
-# ==============================
+# 4. Select training photos
 if MODE == "holdout":
     photos = np.where(np.isin(splits, ["train", "val"]))[0]     # the test photos stay unseen
 else:
@@ -92,9 +78,7 @@ if not use_aug:
 per_class = {CLASS_NAMES[c]: int((y[photos] == c).sum()) for c in range(len(CLASS_NAMES))}
 print(f"Training on {len(photos)} photos {per_class}; {int(rows.sum())} rows including augmented copies")
 
-# ==============================
-# 5️⃣ TRAIN THE HEAD
-# ==============================
+# 5. Train the head
 clf = LogisticRegression(C=C, class_weight="balanced", max_iter=MAX_ITER)
 clf.fit(feats[rows], y[group[rows]])
 assert list(clf.classes_) == [0, 1, 2], "unexpected class set"
@@ -107,9 +91,7 @@ if cv:
     print(f"Cross-validated accuracy of this recipe: {cv['cv_accuracy']:.3f} "
           f"(95% interval {lo:.2f} to {hi:.2f} on {cv['n_photos']} photos)   <- quote this one")
 
-# ==============================
-# 6️⃣ BUILD THE KERAS MODEL
-# ==============================
+# 6. Build the Keras model
 base_model = applications.MobileNetV2(
     weights="imagenet",
     include_top=False,
@@ -133,9 +115,7 @@ model.compile(
 
 model.summary()
 
-# ==============================
-# 7️⃣ CHECK THE KERAS MODEL
-# ==============================
+# 7. Check the Keras model
 # The Keras model must give the same probabilities as the scikit-learn head on real photos,
 # otherwise a transposed weight or different preprocessing would slip through unnoticed.
 check_rows = np.where(~is_aug)[0][:CHECK_PHOTOS]
@@ -150,11 +130,9 @@ diff = float(np.abs(p_keras - p_head).max())
 print(f"Check: Keras model vs scikit-learn head on {CHECK_PHOTOS} photos, largest probability difference = {diff:.5f}")
 if diff > CHECK_TOLERANCE:
     raise SystemExit("MISMATCH: the exported model does not reproduce the head. Not saving. "
-                     "Check that augment.py loads images the same way as backend/predict.py.")
+                     "Check that augment.py loads images the same way as backend/services/classifier.py.")
 
-# ==============================
-# 8️⃣ SAVE
-# ==============================
+# 8. Save
 model.save(MODEL_SAVE_PATH)
 print(f"✅ Saved {MODEL_SAVE_PATH}  ({os.path.getsize(MODEL_SAVE_PATH) / 1e6:.1f} MB)")
 
@@ -170,7 +148,7 @@ record = {
     "training_accuracy_on_own_photos": round(train_acc, 3),
     "cross_validation": cv,
     "preprocessing": "load_img(target_size=(224, 224)) (nearest-neighbour resize), then "
-                     "mobilenet_v2.preprocess_input, exactly as backend/predict.py; "
+                     "mobilenet_v2.preprocess_input, exactly as backend/services/classifier.py; "
                      "the model itself contains no preprocessing",
     "versions": {"tensorflow": tf.__version__, "scikit_learn": sklearn.__version__, "numpy": np.__version__},
     "note": ("Trained on ALL photos including the test split: do not score it on the test photos."

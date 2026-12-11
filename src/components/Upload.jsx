@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import axios from "axios";
 import ResultCard from "./ResultCard";
-import { API_URL } from "./config";
+import { API_URL } from "../lib/api";
 
 const STATUS_STEPS = [
     "Uploading photo…",
@@ -83,11 +83,11 @@ function Upload() {
 
     return (
         <div>
-            {/* ── DROP ZONE ── */}
+            {/* Upload */}
             {!result && !loading && (
                 <div
                     className={`dropzone advanced ${dragging ? "dragging" : ""}`}
-                    style={{ maxWidth: "620px", margin: "0 auto" }}
+                    style={{ margin: "0" }}
                     onClick={() => !preview && fileInputRef.current.click()}
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
@@ -108,7 +108,7 @@ function Upload() {
                         </div>
                     ) : (
                         <div className="upload-placeholder">
-                            <span className="upload-icon">📸</span>
+                            <span className="upload-icon" aria-hidden="true">↑</span>
                             <p className="upload-hint">
                                 <strong>Drag & drop</strong> your photo here, or{" "}
                                 <strong>click to browse</strong>
@@ -122,33 +122,33 @@ function Upload() {
             {/* File name + size */}
             {file && !loading && !result && (
                 <p className="upload-file-info">
-                    📎 {file.name} &nbsp;·&nbsp; {formatBytes(file.size)}
+                    {file.name} &nbsp;·&nbsp; {formatBytes(file.size)}
                 </p>
             )}
 
-            {/* ── LOADING STATE WITH AI SCANNER ── */}
+            {/* Loading */}
             {loading && (
                 <div className="loader-overlay" style={{ marginTop: "2rem" }}>
-                    <div className="spinner-ring" />
-                    <p className="loader-status" style={{ fontSize: "1.2rem", color: "var(--primary-color)" }}>{STATUS_STEPS[statusIdx]}</p>
+                    <div className="fit-bar" role="status" aria-label="Analysis in progress"><span /></div>
+                    <p className="loader-status">{STATUS_STEPS[statusIdx]}</p>
 
                     {preview && (
-                        <div className="ai-scanner-overlay" style={{ marginTop: "2rem", maxWidth: "400px", margin: "2rem auto", borderRadius: "16px", overflow: "hidden", border: "2px solid var(--primary-color)" }}>
-                            <img src={preview} alt="Scanning" style={{ width: "100%", height: "auto", display: "block", filter: "brightness(0.7) contrast(1.1)" }} />
+                        <div style={{ marginTop: "1.5rem", maxWidth: "400px", borderRadius: "6px", overflow: "hidden", border: "1px solid var(--glass-border)" }}>
+                            <img src={preview} alt="Your photo being analysed" style={{ width: "100%", height: "auto", display: "block", filter: "brightness(0.85)" }} />
                         </div>
                     )}
                 </div>
             )}
 
             {!loading && !result && (
-                <div style={{ marginTop: "24px", textAlign: "center" }}>
+                <div style={{ marginTop: "24px", textAlign: "left" }}>
                     <button
                         onClick={handleUpload}
                         className="btn-primary"
                         disabled={!file}
-                        style={{ opacity: !file ? 0.45 : 1, minWidth: "200px" }}
+                        style={{ minWidth: "200px" }}
                     >
-                        ✨ Analyze My Style
+                        Analyze My Style
                     </button>
                 </div>
             )}

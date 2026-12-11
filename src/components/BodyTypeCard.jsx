@@ -1,4 +1,4 @@
-/* SVG Silhouette helper for BodyTypeCard */
+/* Body silhouettes */
 const SHAPES = {
     ectomorph: (
         <svg width="60" height="90" viewBox="0 0 60 90" fill="none">
@@ -47,21 +47,21 @@ const SHAPES = {
 const INFO = {
     ectomorph: {
         tag: "Lean & Slender",
-        color: "#74b9ff",
+        color: "#c86b47",
         traits: ["Narrow frame & small joints", "Fast metabolism", "Hard to gain weight"],
         dos: ["Add volume with layers", "Horizontal stripes", "Textured fabrics"],
         donts: ["Oversized fits", "Vertical stripes", "Baggy trousers"],
     },
     mesomorph: {
         tag: "Athletic & Muscular",
-        color: "#55efc4",
+        color: "#c86b47",
         traits: ["Broad shoulders", "Well-defined V-torso", "Gains muscle easily"],
         dos: ["Fitted cuts", "V-necks", "Tailored suits"],
         donts: ["Boxy tops", "Padded shoulders", "Overly tight fits"],
     },
     endomorph: {
         tag: "Soft & Full",
-        color: "#a29bfe",
+        color: "#c86b47",
         traits: ["Wider hips & midsection", "Stocky build", "Slower metabolism"],
         dos: ["Dark solid colours", "Structured blazers", "Vertical stripes"],
         donts: ["Horizontal stripes", "Baggy knitwear", "Light-colour bottoms"],

@@ -4,15 +4,12 @@ def get_recommendations(body_type):
     base_amazon   = "https://www.amazon.in/s?k="
     base_flipkart = "https://www.flipkart.com/search?q="
 
-    # ── IMAGE BANK ────────────────────────────────────────────────────────────
-    # All URLs are REAL Amazon product CDN images (m.media-amazon.com)
-    # scraped live from amazon.in search results — guaranteed clothing product shots.
-    # Format: cleaned to ._AC_UL500_.jpg for decent resolution.
+    # Curated product images per body type (Amazon CDN); used by the /predict response.
 
     def amz(img_id):
         return f"https://m.media-amazon.com/images/I/{img_id}._AC_UL500_.jpg"
 
-    # ECTOMORPH — 10 unique Amazon product images
+    # Ectomorph
     E = {
         "stripe_tee":    amz("51Kf8KjtkQL"),   # men stripe/multi-pack tee
         "bomber":        amz("71iUfYDCiGL"),   # men bomber jacket
@@ -26,7 +23,7 @@ def get_recommendations(body_type):
         "overshirt":     amz("61ii3hZB8fL"),   # men casual overshirt/layered
     }
 
-    # MESOMORPH — 9 unique Amazon product images (zero overlap with ecto)
+    # Mesomorph
     M = {
         "fitted_tee":    amz("411cZXcsbAL"),   # men fitted gym/active tee
         "polo":          amz("81+PwGS-KrL"),   # men polo shirt
@@ -39,7 +36,7 @@ def get_recommendations(body_type):
         "slim_suit":      amz("51oBu+DfOtL"),   # men party/slim blazer suit
     }
 
-    # ENDOMORPH — 9 unique Amazon product images (zero overlap with above)
+    # Endomorph
     N = {
         "vert_stripe":   amz("61+kpt5Q6sL"),   # men vertical stripe shirt
         "dark_tee":      amz("61uqWB-ccBL"),   # men dark navy solid t-shirt
@@ -52,7 +49,7 @@ def get_recommendations(body_type):
         "party_blaz":    amz("716HXi-C6UL"),   # men structured party blazer
     }
 
-    # ── HELPERS ───────────────────────────────────────────────────────────────
+    # Helpers
     def get_category(name):
         lower_name = name.lower()
         if any(x in lower_name for x in ["jean", "trouser", "chino", "pant"]):
@@ -71,7 +68,7 @@ def get_recommendations(body_type):
         return {"name": name, "occasion": occ, "items": pieces,
                 "searchLink": f"{base_amazon}{q}"}
 
-    # ── DATA ──────────────────────────────────────────────────────────────────
+    # Body-type content
     data = {
         "ectomorph": {
             "description": [

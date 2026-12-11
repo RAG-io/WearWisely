@@ -1,20 +1,11 @@
-"""Evaluation for the body-type classifier: one script, detailed statistics.
+"""Evaluate a saved classifier on the val or test split.
 
-Run from inside dl/:
+Run from dl/:
     python3 evaluate.py --model saved_model/head_holdout.keras --loader app
     python3 evaluate.py --split val
-    python3 evaluate.py --model ~/old_final_body_model.keras
 
---loader dataset (default) resizes like train.py did (bilinear).
---loader app resizes exactly like the web app (backend/predict.py: load_img, nearest),
-              so it shows what the deployed app will really predict. Quote this one.
-
-Always applies mobilenet_v2.preprocess_input (the old evaluation.py skipped it and gave
-nonsense). Only meaningful on photos the model has NOT seen: never score head_final.keras
-on the 23 test photos, it was trained on them.
-
-With only 23 photos the calibration numbers (ECE, Brier, log loss) are rough indications,
-not precise measurements. Read them together with the accuracy interval.
+--loader app resizes exactly like the web app, so quote that one. Never score the final model
+on the test photos: it was trained on them.
 """
 import argparse
 import math
@@ -22,7 +13,7 @@ import os
 
 import numpy as np
 
-CLASS_NAMES = ["ectomorph", "endomorph", "mesomorph"]   # same order as backend/predict.py
+CLASS_NAMES = ["ectomorph", "endomorph", "mesomorph"]   # same order as backend/services/classifier.py
 IMG_SIZE = (224, 224)
 
 
@@ -115,7 +106,7 @@ def report(y_true, probs, file_paths=None, class_names=CLASS_NAMES):
 
 
 def load_like_app(split):
-    """Load test photos with the exact calls backend/predict.py uses."""
+    """Load test photos with the exact calls backend/services/classifier.py uses."""
     import tensorflow as tf
     from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
     X, y, paths = [], [], []

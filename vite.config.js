@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     watch: {
-      ignored: ['**/.venv/**', '**/backend/**', '**/dl/**', '**/__pycache__/**', '**/temp/**', '**/saved_model/**']
+      ignored: ['**/.venv/**', '**/backend/**', '**/dl/**', '**/recommender/**', '**/data/**', '**/docs/**', '**/__pycache__/**', '**/temp/**', '**/saved_model/**']
     }
   }
 })

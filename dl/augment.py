@@ -1,17 +1,11 @@
-"""Step 1: augment + extract features (needs TensorFlow; run from inside dl/):
+"""Step 1: extract frozen MobileNetV2 features for every original photo (needs TensorFlow).
 
-    python3 augment.py
-
-Turns every ORIGINAL photo (train + val + test, never the aug_ files) into a 1280-number
-MobileNetV2 feature vector, using the frozen ImageNet weights and exactly the same
-preprocessing as the web app. For each photo it also stores N_AUG lightly augmented
-versions, so the head can later be trained on variety without re-running the CNN.
-Output: features.npz (a few MB). Takes about a minute or two on CPU.
+Run from dl/: python3 augment.py. Saves features.npz with the originals plus N_AUG augmented copies.
 """
 import os
 import numpy as np
 
-CLASS_NAMES = ["ectomorph", "endomorph", "mesomorph"]   # same order as backend/predict.py
+CLASS_NAMES = ["ectomorph", "endomorph", "mesomorph"]   # same order as backend/services/classifier.py
 ROOT = "dataset"
 SPLITS = ["train", "val", "test"]
 EXT = (".jpg", ".jpeg", ".png")

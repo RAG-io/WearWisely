@@ -32,12 +32,12 @@ env/
 .venv/
 .pytest_cache/
 
-# Secrets:
+# Secrets
 .env
 .env.*
 !.env.example
 
-# Photos, models and generated data.
+# Data, photos and generated artifacts
 dataset/
 dataset_quarantine/
 temp/
@@ -45,9 +45,11 @@ temp/
 /tools
 backend/uploads/
 /data/
-/recommender/
+/recommender/models/
 *.keras
 *.npz
+*.pkl
+*.joblib
 close_calls/
 dup_check*/
 dup_report.txt
@@ -56,3 +58,6 @@ dl/cv_best.json
 dl/v1/*.md
 dl/*.txt
 !dl/requirements-train.txt
+
+# Generated demos / screenshots at the repo root
+/demo*.png

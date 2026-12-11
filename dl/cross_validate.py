@@ -1,13 +1,7 @@
-"""Step 2: choose the regularization (no TensorFlow needed): cross-validate a small classifier on the saved features.
+"""Step 2: choose the regularization for the classifier head (no TensorFlow needed).
 
-    python3 cross_validate.py
-
-Uses ALL original photos (train+val+test merged) with stratified 5-fold cross-validation,
-repeated 3 times. Every photo is scored exactly once per repeat by a model that never saw
-it (or any augmented copy of it), so the result rests on ~126 photos, not 23.
-It compares logistic-regression heads with different regularization strengths (C), with
-and without the augmented rows, and reports accuracy, confidence and calibration.
-Nothing here is saved as a model; this only tells us which recipe to trust.
+Run from dl/: python3 cross_validate.py. Stratified 5-fold CV on all original photos, repeated
+3 times, comparing C values with and without augmented rows. Writes cv_results.csv / cv_best.json.
 """
 import argparse
 import csv

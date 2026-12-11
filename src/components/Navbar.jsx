@@ -1,12 +1,10 @@
-import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import TypewriterText from "./TypewriterText";
 
 export default function Navbar({ theme, toggleTheme }) {
     return (
         <nav className="navbar">
             <NavLink to="/" className="navbar-brand">
-                <TypewriterText text="WearWisely" speed={100} />
+                WearWisely
             </NavLink>
 
             <div className="navbar-links">
@@ -20,9 +18,15 @@ export default function Navbar({ theme, toggleTheme }) {
                     About
                 </NavLink>
 
-                <button className="theme-toggle" onClick={toggleTheme} title="Toggle theme">
-                    {theme === "dark" ? "☀️ Light" : "🌙 Dark"}
-                </button>
+                <button
+                    type="button"
+                    className={"theme-toggle" + (theme === "dark" ? " is-dark" : "")}
+                    onClick={toggleTheme}
+                    role="switch"
+                    aria-checked={theme === "dark"}
+                    aria-label="Toggle dark mode"
+                    title={theme === "dark" ? "Switch to light" : "Switch to dark"}
+                />
             </div>
         </nav>
     );
