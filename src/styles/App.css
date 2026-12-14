@@ -1992,30 +1992,14 @@ main:has(.advanced-dashboard) .home-stats { display: none; }
 }
 .theme-toggle.is-dark::after { transform: translateX(26px); }
 .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* ============================================================
-   ROUND 8 — reading left, recommendations right, try-on below
-   ============================================================ */
-#reading-slot:empty,
+/* Slot anchors stay hidden until they receive content */
 #vfr-stage-slot:empty,
 #occasion-slot:empty { display: none; }
 
-#reading-slot:not(:empty) { margin-top: 2.5rem; }
-
-/* Left column carries the photo reading so it never looks empty */
+/* Wide screens give the photo reading its own left column */
 @media (min-width: 960px) {
   .hero-grid:has(.advanced-dashboard) { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); }
 }
-#reading-slot .reading-block { border-top: 1px solid var(--glass-border); padding-top: 2rem; }
-#reading-slot .result-header { margin-bottom: 1.2rem; }
-#reading-slot .body-type-cards-row { flex-wrap: nowrap; gap: 0.6rem; margin-bottom: 1.5rem; }
-#reading-slot .body-type-card { flex: 1 1 0; min-width: 0; padding: 1rem 0.5rem; }
-#reading-slot .body-type-card svg { width: 52px; height: 78px; }
-#reading-slot .body-type-card .bt-tag { font-size: 0.68rem; }
-/* The Do's / Don'ts list below already covers the active card's inline list */
-#reading-slot .body-type-card > div { display: none; }
-#reading-slot .dos-donts-grid { margin-top: 0; }
-#reading-slot .list-box { padding: 0.85rem 1rem; }
-#reading-slot .list-box li { font-size: 0.85rem; }
 
 /* Recommendations fill the right column; no sticky column any more */
 .vfr-right { position: static; }
@@ -2032,9 +2016,6 @@ main:has(.advanced-dashboard) .home-stats { display: none; }
   padding: 1.5rem;
 }
 #occasion-slot:not(:empty) { margin-top: 4rem; }
-@media (max-width: 959px) {
-  #reading-slot .body-type-cards-row { flex-wrap: wrap; }
-}
 /* Let the catalogue column fill the card and use the full width */
 .vfr-container { align-items: stretch; }
 .vfr-right { width: 100%; }
